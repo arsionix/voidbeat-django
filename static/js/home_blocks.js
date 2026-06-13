@@ -1,19 +1,19 @@
 function loadTopTracks() {
     fetch('/api/tracks/popular/')
         .then(r => r.json())
-        .then(tracks => renderTrackList(tracks, '#top-tracks-list'));
+        .then(tracks => renderTrackList(tracks, '#top-tracks-list', 'top'));
 }
 
 function loadFrequentTracks() {
     fetch('/api/tracks/frequent/')
         .then(r => r.json())
-        .then(tracks => renderTrackList(tracks, '#frequent-tracks-list'));
+        .then(tracks => renderTrackList(tracks, '#frequent-tracks-list', 'frequent'));
 }
 
 function loadListeningHistory() {
     fetch('/api/history/')
         .then(r => r.json())
-        .then(tracks => renderTrackList(tracks, '#history-list'));
+        .then(tracks => renderTrackList(tracks, '#history-list', 'history'));
 }
 
 function loadMyPlaylists() {
@@ -48,7 +48,7 @@ function loadMyPlaylists() {
         });
 }
 
-function renderTrackList(tracks, containerId) {
+function renderTrackList(tracks, containerId, blockType) {
     const container = document.querySelector(containerId);
     if (!tracks.length) {
         container.innerHTML = '<p>Нет треков</p>';
@@ -82,9 +82,48 @@ function renderTrackList(tracks, containerId) {
         fetch(`/api/tracks/${track.id}/`)
             .then(r => r.json())
             .then(fullTrack => {
-                const likeBtn = createLikeButton(fullTrack);
-                const dislikeBtn = createDislikeButton(fullTrack);
+                const likeBtn = document.createElement('button');
+                likeBtn.textContent = (fullTrack.user_liked ? '❤️' : '🤍') + ' ' + fullTrack.likes;
+                likeBtn.className = 'btn btn-sm btn-outline-danger';
+                likeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const newValue = fullTrack.user_liked ? 0 : 1;
+                    fetch('/api/rate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ track_id: track.id, value: newValue })
+                    }).then(res => {
+                        if (res.ok) {
+                            refreshBlock(blockType);
+                        } else if (res.status === 403) {
+                            alert('Нужно войти');
+                        } else {
+                            alert('Ошибка');
+                        }
+                    });
+                };
                 btnContainer.appendChild(likeBtn);
+
+                const dislikeBtn = document.createElement('button');
+                dislikeBtn.textContent = (fullTrack.user_disliked ? '💔' : '🖤') + ' ' + fullTrack.dislikes;
+                dislikeBtn.className = 'btn btn-sm btn-outline-secondary';
+                dislikeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const newValue = fullTrack.user_disliked ? 0 : -1;
+                    fetch('/api/rate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ track_id: track.id, value: newValue })
+                    }).then(res => {
+                        if (res.ok) {
+                            refreshBlock(blockType);
+                        } else if (res.status === 403) {
+                            alert('Нужно войти');
+                        } else {
+                            alert('Ошибка');
+                        }
+                    });
+                };
                 btnContainer.appendChild(dislikeBtn);
             });
 
@@ -95,6 +134,22 @@ function renderTrackList(tracks, containerId) {
         card.appendChild(btnContainer);
         container.appendChild(card);
     });
+}
+
+function refreshBlock(blockType) {
+    switch (blockType) {
+        case 'top':
+            loadTopTracks();
+            break;
+        case 'frequent':
+            loadFrequentTracks();
+            break;
+        case 'history':
+            loadListeningHistory();
+            break;
+        default:
+            break;
+    }
 }
 
 function escapeHtml(str) {
