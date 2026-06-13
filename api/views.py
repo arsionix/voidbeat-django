@@ -141,6 +141,36 @@ def api_tracks(request):
     })
 
 
+@require_http_methods(["GET"])
+def api_track_detail(request, track_id):
+    try:
+        track = Track.objects.get(id=track_id, is_approved=True)
+    except Track.DoesNotExist:
+        return JsonResponse({'error': 'Track not found'}, status=404)
+
+    likes_count = Rating.objects.filter(track=track, value=1).count()
+    dislikes_count = Rating.objects.filter(track=track, value=-1).count()
+    user_liked = False
+    user_disliked = False
+    if request.user.is_authenticated:
+        user_rating = Rating.objects.filter(
+            user=request.user, track=track).first()
+        if user_rating:
+            user_liked = (user_rating.value == 1)
+            user_disliked = (user_rating.value == -1)
+
+    return JsonResponse({
+        'id': track.id,
+        'title': track.title,
+        'artist': track.artist,
+        'file_url': track.file_path.url,
+        'likes': likes_count,
+        'dislikes': dislikes_count,
+        'user_liked': user_liked,
+        'user_disliked': user_disliked,
+    })
+
+
 @require_http_methods(["POST"])
 @login_required
 @csrf_exempt
