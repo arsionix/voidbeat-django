@@ -32,6 +32,31 @@ def frequent_tracks(request):
 
 
 @require_http_methods(["GET"])
+@login_required
+def listening_history(request):
+    limit = int(request.GET.get('limit', 5))
+    raw_history = ListeningHistory.objects.filter(
+        user=request.user).order_by('-listened_at')[:limit*3]
+    unique_tracks = []
+    last_track_id = None
+    for entry in raw_history:
+        if entry.track.id != last_track_id:
+            unique_tracks.append(entry.track)
+            last_track_id = entry.track.id
+            if len(unique_tracks) >= limit:
+                break
+    data = []
+    for track in unique_tracks:
+        data.append({
+            'id': track.id,
+            'title': track.title,
+            'artist': track.artist,
+            'file_url': track.file_path.url,
+        })
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
 def api_tracks(request):
     search_query = request.GET.get('q', '')
     mode_filter = request.GET.get('mode')

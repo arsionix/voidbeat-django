@@ -13,4 +13,5 @@ urlpatterns = [
     path('playlists/<int:playlist_id>', views.api_delete_playlist),
     path('playlists/<int:playlist_id>/tracks/<int:track_id>',
          views.api_remove_track_from_playlist),
+    path('history/', views.listening_history, name='listening_history'),
 ]
