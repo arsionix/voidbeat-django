@@ -46,10 +46,17 @@ function loadMyPlaylists() {
         });
 }
 
+function loadListeningHistory() {
+    fetch('/api/history/')
+        .then(r => r.json())
+        .then(tracks => renderBlocks(tracks, '#history-list'));
+}
+
 function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
 
 document.addEventListener('DOMContentLoaded', () => {
     loadTopTracks();
     loadFrequentTracks();
     loadMyPlaylists();
+    loadListeningHistory();
 });
