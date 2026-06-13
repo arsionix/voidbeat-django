@@ -4,6 +4,8 @@ from . import views
 urlpatterns = [
     path('tracks', views.api_tracks, name='api_tracks'),
     path('tracks/<int:track_id>/play', views.increment_plays),
+    path('tracks/popular/', views.popular_tracks),
+    path('tracks/frequent/', views.frequent_tracks),
     path('rate', views.api_rate, name='api_rate'),
     path('playlists', views.api_playlists),
     path('playlists/<int:playlist_id>/tracks',

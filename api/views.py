@@ -11,6 +11,27 @@ from users.models import ListeningHistory
 
 
 @require_http_methods(["GET"])
+def popular_tracks(request):
+    limit = int(request.GET.get('limit', 5))
+    tracks = Track.objects.filter(is_approved=True).annotate(
+        likes_count=Count('ratings', filter=Q(ratings__value=1))
+    ).order_by('-likes_count')[:limit]
+    data = [{'id': t.id, 'title': t.title, 'artist': t.artist,
+             'file_url': t.file_path.url, 'likes_count': t.likes_count} for t in tracks]
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
+def frequent_tracks(request):
+    limit = int(request.GET.get('limit', 5))
+    tracks = Track.objects.filter(
+        is_approved=True).order_by('-plays_count')[:limit]
+    data = [{'id': t.id, 'title': t.title, 'artist': t.artist,
+             'file_url': t.file_path.url} for t in tracks]
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
 def api_tracks(request):
     search_query = request.GET.get('q', '')
     mode_filter = request.GET.get('mode')
