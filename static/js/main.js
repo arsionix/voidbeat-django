@@ -86,22 +86,6 @@ function createTrackCard(track) {
     return card;
 }
 
-function playTrack(track) {
-    const player = document.getElementById('player');
-    player.src = track.file_url;
-    player.play();
-    document.getElementById('current-track').textContent = track.title;
-
-    currentPlayingId = track.id;
-    highlightCurrentTrack();
-
-    fetch(`/api/tracks/${track.id}/play`, {method: 'POST', headers: {'Content-Type': 'application/json'}})
-        .then(response => response.json())
-        .then(data => {
-            console.log(`Прослушиваний: ${data.plays_count}`);
-        });
-}
-
 function setupSearch() {
     const searchBtn = document.getElementById('search-btn');
     const clearBtn = document.getElementById('clear-search');
