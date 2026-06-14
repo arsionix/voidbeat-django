@@ -2,12 +2,16 @@ const player = document.getElementById('player');
 let playlistQueue = null;
 let queueIndex = 0;
 
-function playTrack(track) {
-    playlistQueue = null;
+function _playTrackInternal(track) {
     player.src = track.file_url;
     player.play();
     document.getElementById('current-track').innerText = track.title;
     fetch(`/api/tracks/${track.id}/play`, { method: 'POST' });
+}
+
+function playTrack(track) {
+    playlistQueue = null;
+    _playTrackInternal(track);
 }
 
 function playPlaylist(playlistId) {
@@ -30,14 +34,12 @@ function playNextInQueue() {
         return;
     }
     const track = playlistQueue[queueIndex];
-    playTrack(track);
+    _playTrackInternal(track);
     queueIndex++;
 }
 
 player.onended = () => {
     if (playlistQueue && queueIndex < playlistQueue.length) {
         playNextInQueue();
-    } else if (typeof window.autoplayNext === 'function') {
-        window.autoplayNext();
     }
 };
