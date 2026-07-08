@@ -14,3 +14,7 @@ def playlists(request):
 
 def upload(request):
     return render(request, 'upload.html')
+
+
+def search_page(request):
+    return render(request, 'search.html')
