@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Результаты поиска</h2>
+    <div id="search-results"></div>
+    <div id="search-pagination" class="d-flex justify-content-center mt-4"></div>
+</div>
+
+<div class="fixed-bottom bg-dark text-white p-2">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <strong>Сейчас играет:</strong> <span id="current-track">—</span>
+            </div>
+            <div class="col-md-4 text-center">
+                <button id="pomodoro-start" onclick="pomodoroStart()" class="btn btn-sm btn-outline-light">Старт</button>
+                <button id="pomodoro-pause" onclick="pomodoroPause()" class="btn btn-sm btn-outline-light">Пауза</button>
+                <button id="pomodoro-reset" onclick="pomodoroReset()" class="btn btn-sm btn-outline-light">Сброс</button>
+                <div><span id="timer-mode">Работа</span>: <span id="timer">25:00</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pomodoro-notification" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#1E1E1E; color:white; padding:20px; border-radius:10px; z-index:1000;">
+    <p id="notification-message"></p>
+    <button id="notification-confirm" onclick="pomodoroConfirm()" class="btn btn-success btn-sm">Да</button>
+    <button id="notification-cancel" onclick="pomodoroCancel()" class="btn btn-danger btn-sm">Нет</button>
+</div>
+
+<script src="{% static 'js/pomodoro.js' %}"></script>
+<script src="{% static 'js/likes.js' %}"></script>
+<script src="{% static 'js/playlists.js' %}"></script>
+<script src="{% static 'js/player.js' %}"></script>
+<script src="{% static 'js/search.js' %}"></script>
+{% endblock %}
