@@ -1,6 +1,4 @@
-const player = document.getElementById('player');
-
-player.onended = () => {
+function autoplayNext() {
     const btns = Array.from(document.querySelectorAll('#track-list button'))
         .filter(btn => btn.textContent.includes('Воспроизвести'));
     
@@ -11,11 +9,9 @@ player.onended = () => {
     let currentIndex = -1;
     for (let i = 0; i < btns.length; i++) {
         let card = btns[i].parentElement;
-        
         if (card) {
             const fullTitle = card.querySelector('strong').textContent;
             const trackName = fullTitle.split(' - ')[0];
-            
             if (trackName === currentTitle) {
                 currentIndex = i;
                 break;
@@ -29,4 +25,6 @@ player.onended = () => {
     }
     
     btns[nextIndex].click();
-};
+}
+
+window.autoplayNext = autoplayNext;

@@ -1,5 +1,6 @@
 function createLikeButton(track) {
     const btn = document.createElement('button');
+    btn.className = 'btn btn-sm btn-outline-danger';
     updateLikeButton(btn, track);
     
     btn.onclick = function() {
@@ -28,11 +29,11 @@ function createLikeButton(track) {
 
 function updateLikeButton(btn, track) {
     btn.textContent = (track.user_liked ? '❤️' : '🤍') + ' ' + track.likes;
-    btn.style.color = track.user_liked ? 'red' : 'black';
 }
 
 function createDislikeButton(track) {
     const btn = document.createElement('button');
+    btn.className = 'btn btn-sm btn-outline-secondary';
     updateDislikeButton(btn, track);
     
     btn.onclick = function() {
@@ -61,5 +62,4 @@ function createDislikeButton(track) {
 
 function updateDislikeButton(btn, track) {
     btn.textContent = (track.user_disliked ? '💔' : '🖤') + ' ' + track.dislikes;
-    btn.style.color = track.user_disliked ? 'blue' : 'black';
 }

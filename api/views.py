@@ -11,6 +11,53 @@ from users.models import ListeningHistory
 
 
 @require_http_methods(["GET"])
+def popular_tracks(request):
+    limit = int(request.GET.get('limit', 5))
+    tracks = Track.objects.filter(is_approved=True).annotate(
+        likes_count=Count('ratings', filter=Q(ratings__value=1)),
+        dislikes_count=Count('ratings', filter=Q(ratings__value=-1)),
+    ).order_by('-likes_count', 'dislikes_count')[:limit]
+    data = [{'id': t.id, 'title': t.title, 'artist': t.artist,
+             'file_url': t.file_path.url, 'likes_count': t.likes_count} for t in tracks]
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
+def frequent_tracks(request):
+    limit = int(request.GET.get('limit', 5))
+    tracks = Track.objects.filter(
+        is_approved=True).order_by('-plays_count')[:limit]
+    data = [{'id': t.id, 'title': t.title, 'artist': t.artist,
+             'file_url': t.file_path.url} for t in tracks]
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
+@login_required
+def listening_history(request):
+    limit = int(request.GET.get('limit', 5))
+    raw_history = ListeningHistory.objects.filter(
+        user=request.user).order_by('-listened_at')[:limit*3]
+    unique_tracks = []
+    last_track_id = None
+    for entry in raw_history:
+        if entry.track.id != last_track_id:
+            unique_tracks.append(entry.track)
+            last_track_id = entry.track.id
+            if len(unique_tracks) >= limit:
+                break
+    data = []
+    for track in unique_tracks:
+        data.append({
+            'id': track.id,
+            'title': track.title,
+            'artist': track.artist,
+            'file_url': track.file_path.url,
+        })
+    return JsonResponse(data, safe=False)
+
+
+@require_http_methods(["GET"])
 def api_tracks(request):
     search_query = request.GET.get('q', '')
     mode_filter = request.GET.get('mode')
@@ -92,6 +139,36 @@ def api_tracks(request):
         'page': current_page,
         'per_page': per_page,
         'total_pages': total_pages,
+    })
+
+
+@require_http_methods(["GET"])
+def api_track_detail(request, track_id):
+    try:
+        track = Track.objects.get(id=track_id, is_approved=True)
+    except Track.DoesNotExist:
+        return JsonResponse({'error': 'Track not found'}, status=404)
+
+    likes_count = Rating.objects.filter(track=track, value=1).count()
+    dislikes_count = Rating.objects.filter(track=track, value=-1).count()
+    user_liked = False
+    user_disliked = False
+    if request.user.is_authenticated:
+        user_rating = Rating.objects.filter(
+            user=request.user, track=track).first()
+        if user_rating:
+            user_liked = (user_rating.value == 1)
+            user_disliked = (user_rating.value == -1)
+
+    return JsonResponse({
+        'id': track.id,
+        'title': track.title,
+        'artist': track.artist,
+        'file_url': track.file_path.url,
+        'likes': likes_count,
+        'dislikes': dislikes_count,
+        'user_liked': user_liked,
+        'user_disliked': user_disliked,
     })
 
 
